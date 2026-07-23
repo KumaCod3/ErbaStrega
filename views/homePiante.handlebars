@@ -1,0 +1,185 @@
+<!-- Pulsante per aprire la modale -->
+<button onclick="apriModale()" style="padding: 10px 15px; background-color: #008CBA; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 20px;">
+	+ Aggiungi Nuova Pianta
+</button>
+
+<!-- Struttura della Box (Modale) nascosta di base -->
+<div id="boxNuovaPianta" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+	<div style="background-color: white; margin: 15% auto; padding: 20px; border-radius: 5px; width: 300px; font-family: sans-serif; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+		<h3 style="margin-top: 0;">Nuova Pianta</h3>
+
+		<label for="inputNomePianta" style="display: block; margin-bottom: 8px;">Nome della pianta:</label>
+		<input type="text" id="inputNomePianta" style="width: 100%; padding: 8px; margin-bottom: 15px; box-sizing: border-box;" placeholder="Es. Tarassaco">
+
+		<div style="text-align: right;">
+			<button onclick="chiudiModale()" style="padding: 6px 12px; background-color: #ccc; border: none; border-radius: 3px; cursor: pointer; margin-right: 5px;">Annulla</button>
+			<button onclick="salvaNuovaPianta()" style="padding: 6px 12px; background-color: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">Salva</button>
+		</div>
+	</div>
+</div>
+
+<!-- Sezione Filtri con Checkbox -->
+<div class="filters-container" style="margin-bottom: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 5px; font-family: sans-serif;">
+	<h3>Filtra le piante</h3>
+
+	<div style="margin-bottom: 10px;">
+		<strong>Stagione:</strong>
+		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Primavera" onchange="filtraTabella()"> Primavera</label>
+		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Estate" onchange="filtraTabella()"> Estate</label>
+		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Autunno" onchange="filtraTabella()"> Autunno</label>
+		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Inverno" onchange="filtraTabella()"> Inverno</label>
+	</div>
+
+	<div>
+		<strong>Uso:</strong>
+		<label style="margin-left: 38px;"><input type="checkbox" class="filter-uso" value="cibo" onchange="filtraTabella()"> Cibo</label>
+		<label style="margin-left: 10px;"><input type="checkbox" class="filter-uso" value="medicina" onchange="filtraTabella()"> Medicina</label>
+		<label style="margin-left: 10px;"><input type="checkbox" class="filter-uso" value="profumo" onchange="filtraTabella()"> Profumo</label>
+	</div>
+</div>
+
+<!-- Tabella Piante -->
+<table id="tabellaPiante" border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: left; font-family: sans-serif;">
+	<thead>
+		<tr style="background-color: #e0e0e0;">
+			<th>Nome</th>
+			<th>Stagione</th>
+			<th>Uso</th>
+			<th>Elimina</th>
+		</tr>
+	</thead>
+	<tbody>
+		{{#each piante}}
+		<!-- Assegniamo un ID univoco alla riga per poterla rimuovere facilmente dal DOM all'eliminazione -->
+		<tr id="riga-{{this._id}}" class="pianta-row" data-stagioni="{{this.stagione}}" data-usi="{{this.usi}}">
+			<td>
+				<!-- Il nome diventa il link per il dettaglio -->
+				<a href="/pianta?id={{this._id}}" style="color: #008CBA; text-decoration: none; font-weight: bold;">{{this.nome}}</a>
+			</td>
+			<td>
+				{{#each this.stagione}}
+				<span class="badge-stagione">{{this}}</span>{{#unless @last}}, {{/unless}}
+				{{/each}}
+			</td>
+			<td>
+				{{#each this.usi}}
+				<span class="badge-uso">{{this}}</span>{{#unless @last}}, {{/unless}}
+				{{/each}}
+			</td>
+			<td>
+				<!-- Pulsante per eliminare la pianta -->
+				<button onclick="eliminaPianta('{{this._id}}', '{{this.nome}}')" style="padding: 5px 10px; background-color: #f44336; color: white; border: none; border-radius: 3px; cursor: pointer;">Elimina</button>
+			</td>
+		</tr>
+		{{else}}
+		<tr>
+			<td colspan="4" style="text-align: center;">Nessuna pianta trovata nel database.</td>
+		</tr>
+		{{/each}}
+	</tbody>
+</table>
+
+<!-- Script per il Filtraggio Dinamico Avanzato e Gestione CRUD -->
+<script>
+	function filtraTabella() {
+		const stagioniSelezionate = Array.from(document.querySelectorAll('.filter-stagione:checked'))
+			.map(cb => cb.value);
+
+		const usiSelezionati = Array.from(document.querySelectorAll('.filter-uso:checked'))
+			.map(cb => cb.value);
+
+		const righe = document.querySelectorAll('.pianta-row');
+
+		righe.forEach(riga => {
+			const stagioniPianta = riga.getAttribute('data-stagioni').split(',');
+			const usiPianta = riga.getAttribute('data-usi').split(',');
+
+			const corrispondeStagione = stagioniSelezionate.length === 0 ||
+				stagioniPianta.some(s => stagioniSelezionate.includes(s));
+
+			const corrispondeUso = usiSelezionati.length === 0 ||
+				usiPianta.some(u => usiSelezionati.includes(u));
+
+			if (corrispondeStagione && corrispondeUso) {
+				riga.style.display = "";
+			} else {
+				riga.style.display = "none";
+			}
+		});
+	}
+
+	function apriModale() {
+		document.getElementById('inputNomePianta').value = '';
+		document.getElementById('boxNuovaPianta').style.display = 'block';
+	}
+
+	function chiudiModale() {
+		document.getElementById('boxNuovaPianta').style.display = 'none';
+	}
+
+	async function salvaNuovaPianta() {
+		const nomeSelezionato = document.getElementById('inputNomePianta').value.trim();
+
+		if (!nomeSelezionato) {
+			alert("Per favore, inserisci il nome della pianta.");
+			return;
+		}
+
+		const nuovaPianta = {
+			nome: nomeSelezionato,
+			immagine: "placeholder.jpg",
+			stagione: ["Primavera"],
+			usi: ["cibo"],
+			parti: ["foglie"],
+			descrizione: "Inserisci qui una descrizione dettagliata per questa pianta."
+		};
+
+		try {
+			const response = await fetch('/INSERTpianta', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify(nuovaPianta)
+			});
+
+			const risultato = await response.json();
+
+			if (risultato && risultato._id) {
+				window.location.href = `/pianta?id=${risultato._id}`;
+			} else {
+				alert("Errore durante il salvataggio della pianta.");
+			}
+		} catch (err) {
+			console.error("Errore di rete:", err);
+			alert("Impossibile connettersi al server.");
+		}
+	}
+
+	// Funzione per eliminare la pianta asincronamente
+	async function eliminaPianta(id, nome) {
+		if (!confirm(`Sei sicuro di voler eliminare la pianta "${nome}"?`)) {
+			return;
+		}
+
+		try {
+			// Inviamo la richiesta di cancellazione al server passandogli l'id come query parameter
+			const response = await fetch(`/REMOVEpianta?id=${id}`, {
+				method: 'DELETE' // O 'POST', a seconda di come è configurata la tua rotta
+			});
+
+			if (response.ok) {
+				// Rimuove la riga della pianta direttamente dalla tabella senza ricaricare la pagina
+				const riga = document.getElementById(`riga-${id}`);
+				if (riga) {
+					riga.remove();
+				}
+			} else {
+				alert("Errore durante l'eliminazione della pianta dal server.");
+			}
+		} catch (err) {
+			console.error("Errore durante l'eliminazione:", err);
+			alert("Impossibile connettersi al server.");
+		}
+	}
+</script>

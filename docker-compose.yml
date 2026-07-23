@@ -1,0 +1,8 @@
+services:
+  app_erbe:
+    build: .
+    ports:
+      - "3232:3232"
+    restart: always
+    env_file:
+      - .env
