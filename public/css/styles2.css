@@ -1,335 +1,243 @@
-:root{
-      --bg:#0b1020;
-      --card-radius:40px;
-      --accent:#ff3b8a;
-    }
-    *{box-sizing:border-box}
-    body {
-	  margin: 0;
-	  min-height: 100vh;
-	  background: linear-gradient(180deg, #071024 0%, #071a2a 60%);
-	  color: #e6eef6;
-	  font-family: 'Inter', sans-serif;
-	  padding: 2rem;
-	  display: block; /* Cambiato da flex a block per gestire meglio il container */
-	}
+/* Importiamo font stile scrittura a mano e titoli da Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@400;700&display=swap');
 
-	#HUB {
-	  max-width: 400px; /* Impedisce che diventi largo quanto tutto lo schermo */
-	  height: 120px;    /* Ridotto da 160px */
-	  margin-bottom: 2rem;
-	}
-
-	#HUB .texts .label {
-	  font-size: 2rem; /* Ridotto da 3rem */
-	  font-weight: 700;  /* 1500 non esiste, usiamo Bold */
-	  color: #071a2a;
-	  letter-spacing: -1px;
-	}
-
-    .header{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:5rem;
-      margin-bottom:1.25rem;
-    }
-	
-    .actions { display:flex; gap:.6rem; align-items:center; }
-    .actions .btn{ border-radius:10px; font-weight:600; }
-
-    .grid {
-	  display: grid;
-	  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Crea colonne automatiche */
-	  gap: 1.5rem; /* Ridotto da 5rem che era esagerato */
-	  margin-top: 2rem;
-	}
-
-	/* 5. Footer */
-	.cs-footer {
-	  display: flex;
-	  align-items: center;
-	  justify-content: center;
-	  gap: 10px;
-	  padding: 2rem 0;
-	  color: #556080;
-	}
-	
-	/* Card effetto Vetro per coerenza con il nuovo BG */
-.card-glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--card-radius);
-    color: white;
+:root {
+    --bg-carta: #f8f5eb;
+    --colore-righe: #e0dacf;
+    --colore-testo: #2b2b2b;
+    --colore-inchiostro: #1d3557;
+    --evidenziatore-giallo: #fff3a3;
+    --evidenziatore-verde: #d8f3dc;
+    --evidenziatore-rosa: #ffccd5;
 }
 
-/* Colore Accento dalle tue variabili */
-.text-accent {
-    color: var(--accent);
+body {
+    background-color: var(--bg-carta);
+    /* Sfondo a quadretti tipo quaderno */
+    background-image: linear-gradient(var(--colore-righe) 1px, transparent 1px), linear-gradient(90deg, var(--colore-righe) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--colore-testo);
+    font-family: 'Kalam', cursive, sans-serif;
+    font-size: 1.1rem;
+    margin: 0;
+    padding: 20px;
 }
 
-/* Bottone stile Neon */
-.btn-custom-neon {
-    background: var(--accent);
-    color: white;
-    padding: 12px 25px;
-    border-radius: 15px;
+/* Contenitore Pagina tipo Foglio di Quaderno Staccato */
+.notebook-container {
+    max-width: 900px;
+    margin: 30px auto;
+    background: #fdfbf7;
+    padding: 40px;
+    border-radius: 2px;
+    box-shadow: 3px 5px 15px rgba(0, 0, 0, 0.15);
+    position: relative;
+    /* Margine rosso laterale classico dei quaderni */
+    border-left: 2px solid #ffb4a2;
+}
+
+    /* Effetto Nastro Adesivo (Scotch) sugli angoli */
+    .notebook-container::before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        left: 40%;
+        width: 120px;
+        height: 30px;
+        background: rgba(240, 230, 200, 0.6);
+        border: 1px dashed rgba(200, 180, 140, 0.5);
+        transform: rotate(-2deg);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+/* Titoli */
+h1, h2, h3 {
+    font-family: 'Caveat', cursive;
+    color: var(--colore-inchiostro);
+    margin-top: 0;
+}
+
+h1 {
+    font-size: 3rem;
+    text-align: center;
+}
+
+h3 {
+    font-size: 1.8rem;
+}
+
+/* Pulsanti stile disegnati a mano */
+button, .btn-link {
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+    font-weight: bold;
+    background: #fff;
+    color: var(--colore-testo);
+    border: 2px solid var(--colore-testo);
+    /* Bordo irregolare disegnato a mano */
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 2px 3px 0px var(--colore-testo);
+    display: inline-block;
     text-decoration: none;
-    font-weight: 700;
-    box-shadow: 0 4px 15px rgba(255, 59, 138, 0.3);
-    transition: all 0.3s ease;
 }
 
-.btn-custom-neon:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(255, 59, 138, 0.5);
-    color: white;
-}
+    button:hover, .btn-link:hover {
+        transform: translateY(-2deg) rotate(-1deg);
+        box-shadow: 4px 5px 0px var(--colore-testo);
+        background-color: var(--evidenziatore-giallo);
+    }
 
-#inputGiorno {
-	-moz-appearance: textfield;
-}
-
-	#inputGiorno::-webkit-inner-spin-button,
-	#inputGiorno::-webkit-outer-spin-button {
-		-webkit-appearance: none;
-		display: none;
-	}
-
-.btn-spin {
-	background: transparent;
-	border: none;
-	color: var(--accent);
-	font-size: 0.9rem;
-	cursor: pointer;
-	padding: 2px 6px;
-	opacity: 0.7;
-	transition: opacity 0.2s;
-}
-
-	.btn-spin:hover {
-		opacity: 1;
-	}
-
-/* Responsive fix per Mobile */
-@media (max-width: 768px) {
-    .display-3 { font-size: 2.5rem; }
-    .card-glass { border-radius: 20px; }
-}
-
-/* Input e Select Scuri */
-.form-control-dark {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 15px;
-    color: white !important;
-    padding: 0.8rem 1.2rem;
-    font-size: 1.2rem;
-    font-weight: 500;
+/* Tabella Stile Scrapbook */
+table {
     width: 100%;
-    transition: all 0.3s ease;
+    border-collapse: collapse;
+    margin-top: 20px;
 }
 
-.form-control-dark:focus {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--accent);
-    box-shadow: 0 0 15px rgba(255, 59, 138, 0.2);
-    outline: none;
+th {
+    font-family: 'Caveat', cursive;
+    font-size: 1.6rem;
+    border-bottom: 3px double var(--colore-testo);
+    padding: 10px;
+    text-align: left;
 }
 
-/* Bottone Outline (per il Torna alla Home) */
-.btn-custom-outline {
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: white;
-    padding: 10px 20px;
-    border-radius: 12px;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.2s;
+td {
+    padding: 12px 10px;
+    border-bottom: 1px dashed #ccc;
 }
 
-.btn-custom-outline:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
+/* Badge Evidenziati */
+.badge-stagione {
+    background-color: var(--evidenziatore-verde);
+    padding: 2px 8px;
+    border-radius: 10px 4px 12px 5px;
+    font-size: 0.95rem;
 }
 
-/* Bottone Ripulisci (Rosso soft) */
-.btn-danger-soft {
-    background: rgba(220, 53, 69, 0.15);
-    border: 1px solid rgba(220, 53, 69, 0.3);
-    color: #ff6b6b;
-    padding: 8px 20px;
-    border-radius: 10px;
-    font-weight: 600;
-    transition: all 0.2s;
+.badge-uso {
+    background-color: var(--evidenziatore-rosa);
+    padding: 2px 8px;
+    border-radius: 4px 10px 5px 12px;
+    font-size: 0.95rem;
 }
 
-.btn-danger-soft:hover {
-    background: rgba(220, 53, 69, 0.3);
-    color: #ff8e8e;
+/* Foto Stile Polaroid (Pagina Dettaglio) */
+.polaroid {
+    background: white;
+    padding: 10px 10px 25px 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    transform: rotate(-2deg);
+    text-align: center;
 }
 
-/* Icona Elimina nella tabella */
-.btn-icon-danger {
-	background: var(--accent);
-	color: white;
-	border: none;
-	border-radius: 15px;
-	font-size: 1.2rem;
-	transition: color 0.2s;
-	padding: 15px 45px;
-	cursor: pointer; /* Aggiunge un cursore per indicare che è cliccabile */
-}
+    .polaroid img {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #eee;
+    }
 
-.btn-icon-danger:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 8px 25px rgba(255, 59, 138, 0.5);
-	color: white;
-}
-
-select.form-control-dark option {
-    background-color: #0b1020;
-    color: white;
-}
-	
-.table-dark-custom thead th {
-    background: rgba(255, 255, 255, 0.02);
-	border-bottom: none !important;
-    font-size: 1rem;
-    letter-spacing: 1.5px;
-    color: #8892b0;
-    text-transform: uppercase;
-}
-
-.table-dark-custom tbody tr {
-    transition: background 0.3s ease;
-	height: 70px;
-}
-
-.table-dark-custom tbody tr:last-child {
-    border-bottom: none !important;
-}
-
-/* Effetto hover più moderno */
-.table-dark-custom tbody tr:hover {
-    background: rgba(255, 255, 255, 0.03);
-}
-
-	
-/* Tabella Dark */
-.table-dark-custom {
+/* Input e Textarea integrati nelle righe */
+input[type="text"], textarea {
+    font-family: 'Kalam', cursive;
+    font-size: 1.1rem;
     background: transparent;
-    color: white;
+    border: none;
+    border-bottom: 2px solid var(--colore-inchiostro);
+    color: var(--colore-inchiostro);
+    outline: none;
+    padding: 5px;
 }
 
-.table-dark-custom th:first-child, 
-.table-dark-custom td:first-child {
-    padding-left: 30px !important;
+textarea {
+    border: 2px dashed #bbb;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.5);
 }
 
-.table-dark-custom th:last-child, 
-.table-dark-custom td:last-child {
-    padding-right: 30px !important;
+/* Modale Nuova Pianta (Foglietto Post-it) */
+#boxNuovaPianta > div {
+    background-color: var(--evidenziatore-giallo) !important;
+    border: 1px solid #e6d875 !important;
+    box-shadow: 5px 10px 15px rgba(0,0,0,0.2) !important;
+    transform: rotate(1deg);
+    border-radius: 0 !important;
 }
-	
-    @media(min-width:700px){
-      .grid{ grid-template-columns:repeat(2,1fr); }
+
+/* --- 1. FONTS PER TUTTI I LABEL ED ELEMENTI DI TESTO --- */
+label, strong, .label-titolo {
+    font-family: 'Kalam', cursive, sans-serif;
+    font-size: 1.2rem;
+    color: var(--colore-inchiostro);
+    display: inline-block;
+}
+
+    /* Titoli specifici sopra i campi d'inserimento */
+    label[for="editNome"],
+    label[for="editImmagine"],
+    label[for="editDescrizione"] {
+        font-family: 'Caveat', cursive;
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: var(--colore-inchiostro);
     }
 
-	.container-custom {
-	  width: 100%;
-	  max-width: 1600px; /* Larghezza ottimale per PC */
-	  margin: 0 auto;    /* Centra il blocco nel browser */
-	  padding: 2rem 0;
-	}
 
-    .card-btn{
-      position:relative;
-      overflow:hidden;
-      display:block;
-      height:160px;
-      border-radius:var(--card-radius);
-      text-decoration:none;
-      color:inherit;
-      background:#359793;
-      box-shadow:0 6px 20px rgba(2,6,23,0.6);
-      transition:transform .16s ease, box-shadow .16s ease;
-      border:1px solid rgba(255,255,255,0.04);
-    }
-    .card-btn:hover{ transform:translateY(-6px); box-shadow:0 18px 40px rgba(2,6,23,0.7); }
-
-    .card-media{
-      position:absolute; inset:0; background-size:cover; background-position:center; filter:contrast(0.72) saturate(0.85);
-      transform:scale(1);
-      transition:transform .28s ease;
-    }
-    .card-btn:hover .card-media{ transform:scale(1.06); }
-
-    .card-overlay{
-      position:absolute; inset:0;
-      mix-blend-mode:normal;
-      pointer-events:none;
-    }
-
-    .card-content{
-      position:absolute; left:0; right:0; bottom:0;
-      padding:15px;
-      display:flex;
-      align-items:end;
-      gap:.7rem;
-    }
-
-    .texts{ color:#fff; overflow:hidden; }
-    .texts .label{ font-weight:1500; font-size:3rem; line-height:1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
-    .texts .meta{ font-size:1.6rem; color:rgba(230,238,246,0.8); margin-top:4px; opacity:0.95; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
-
-.container-flex {
-  display: flex;
-  align-items: center;
-  gap: 0px;
+/* --- 2. RESTYLING BOX CARATTERISTICHE (Stile Post-it Adesivo) --- */
+.box-caratteristiche {
+    background-color: var(--evidenziatore-giallo) !important;
+    border: 1px solid #e6d875 !important;
+    border-radius: 2px !important;
+    padding: 20px !important;
+    box-shadow: 4px 5px 10px rgba(0, 0, 0, 0.12) !important;
+    transform: rotate(1deg);
+    position: relative;
 }
 
-.text-content {
-  /* Sovrapposizione */
-  margin-left: 2px; 
-  position: relative;
-  z-index: 1;
-  /* Colore di base per il resto del testo */
-  color: white;
-  /* Ombra opzionale per staccare il bianco dall'immagine */
-  text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    /* Puntina da disegno in alto al centro del Post-it */
+    .box-caratteristiche::before {
+        content: "📍";
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 1.4rem;
+    }
+
+    /* Stile per le sezioni interne del Post-it */
+    .box-caratteristiche strong {
+        font-family: 'Caveat', cursive;
+        font-size: 1.5rem;
+        border-bottom: 1px dashed rgba(0,0,0,0.2);
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .box-caratteristiche label {
+        font-size: 1.05rem;
+        cursor: pointer;
+    }
+
+    .box-caratteristiche input[type="checkbox"] {
+        accent-color: var(--colore-inchiostro);
+        cursor: pointer;
+    }
+
+/* Forzatura del Font Manoscritto su tutte le celle e link della tabella */
+#tabellaPiante,
+#tabellaPiante td,
+#tabellaPiante a,
+#tabellaPiante span,
+#tabellaPiante button {
+    font-family: 'Kalam', 'Caveat', cursive, sans-serif !important;
 }
 
-/* Si attiva solo su schermi con larghezza inferiore a 768px */
-@media (max-width: 768px) {
-  
-  body {
-    padding: 1rem; /* Riduciamo il padding esterno da 3rem a 1rem per dare più spazio */
-  }
-
-  .grid {
-    grid-template-columns: repeat(2, 1fr); /* Mantengo le 2 colonne che volevi */
-    gap: 1rem; /* Ridotto drasticamente da 5rem a 1rem: le card diventano molto più larghe! */
-  }
-
-  .card-btn {
-    height: 160px; /* Ridotto da 260px per proporzionarlo allo schermo piccolo */
-    border-radius: 20px; /* Arrotondamento ridotto (60px era troppo per una card piccola) */
-  }
-
-  .card-content {
-    padding: 12px; /* Meno spazio interno per lasciare respiro ai testi */
-  }
-
-  /* Ridimensionamento testi */
-  .texts .label {
-    font-size: 1.2rem; /* Da 3rem a 1.2rem: ora è leggibile e non sborda */
-    margin-bottom: 2px;
-  }
-
-  .texts .meta {
-    font-size: 0.8rem; /* Da 1.6rem a 0.8rem */
-    margin-top: 2px;
-  }
-}
+    /* Mantiene il font Caveat per i titoli delle colonne se preferisci un contrasto leggero */
+    #tabellaPiante th {
+        font-family: 'Caveat', cursive, sans-serif !important;
+        font-size: 1.8rem;
+    }

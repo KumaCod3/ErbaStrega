@@ -152,8 +152,35 @@ class DBerbe {
 		}
 	}
 
-// Ricordati di aggiungerla al module.exports in fondo al file:
-// module.exports = { ... , removeSinglePianta };
+	// EXPORT: Recupera tutte le piante in formato JSON puro
+	async exportPianteData() {
+		try {
+			// .lean() è fondamentale qui per avere JSON pulito senza metadati Mongoose
+			return await Pianta.find().lean();
+		} catch (err) {
+			console.error("Errore nell'estrazione dei dati per Export:", err);
+			throw err;
+		}
+	}
+
+	// IMPORT: Inserisce un array di piante nel database
+	// IMPORT: Aggiunge sempre le piante ricevute a quelle già presenti nel DB
+	async importPianteData(arrayPiante) {
+		try {
+			// Rimuoviamo il campo _id se presente nel JSON importato, 
+			// così MongoDB assegnerà automaticamente un nuovo ID unico a ciascuna pianta
+			const pianteSanificate = arrayPiante.map(pianta => {
+				const { _id, ...resto } = pianta;
+				return resto;
+			});
+
+			// insertMany inserisce l'intero array di piante nel DB in un'unica operazione
+			return await Pianta.insertMany(pianteSanificate);
+		} catch (err) {
+			console.error("Errore durante l'importazione delle piante nel DB:", err);
+			throw err;
+		}
+	}
 
 
 	

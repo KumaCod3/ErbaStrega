@@ -9,16 +9,16 @@
 	<div style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">
 		<!-- Box Immagine -->
 		<div style="flex: 1; min-width: 250px;">
-			<label style="display: block; font-weight: bold; margin-bottom: 5px;">Immagine Attuale:</label>
+			<label style="display: block; font-weight: bold; margin-bottom: 5px;">Disegno:</label>
 			<!-- Prende l'immagine dalla cartella pubblica/immagini inserita nel db -->
-			<img src="/immagini/{{pianta.immagine}}" alt="{{pianta.nome}}" style="max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 4px; display: block; margin-bottom: 10px;">
+			<img src="/images/{{pianta.immagine}}" alt="{{pianta.nome}}" style="max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 4px; display: block; margin-bottom: 10px;">
 
 			<label for="editImmagine" style="display: block; font-weight: bold; margin-bottom: 5px;">Nome file immagine:</label>
 			<input type="text" id="editImmagine" value="{{pianta.immagine}}" style="width: 100%; padding: 6px;">
 		</div>
 
 		<!-- Box Scelte (Checkbox) -->
-		<div style="flex: 1; min-width: 250px; background-color: #f9f9f9; padding: 15px; border-radius: 4px; border: 1px solid #eee;">
+		<div style="flex: 1; min-width: 250px; background-color: #f5fff5a5; padding: 15px; border-radius: 4px; border: 1px solid #eee;">
 			<h3 style="margin-top: 0;">Caratteristiche</h3>
 
 			<!-- STAGIONE -->
@@ -51,16 +51,18 @@
 	</div>
 
 	<!-- Descrizione Estesa -->
-	<div style="margin-bottom: 30px;">
-		<label for="editDescrizione" style="display: block; font-weight: bold; margin-bottom: 5px;">Descrizione:</label>
-		<textarea id="editDescrizione" rows="8" style="width: 100%; padding: 10px; box-sizing: border-box; font-family: sans-serif; resize: vertical;">{{pianta.descrizione}}</textarea>
-	</div>
+    <div style="margin-bottom: 30px;">
+        <label for="editDescrizione" style="display: block; font-family: 'Caveat', cursive; font-size: 1.6rem; font-weight: bold; color: var(--colore-inchiostro); margin-bottom: 5px;">
+            Descrizione:
+        </label>
+        <textarea id="editDescrizione" rows="8" style="width: 100%; padding: 12px; box-sizing: border-box; font-family: 'Kalam', 'Caveat', cursive, sans-serif; font-size: 1.2rem; color: var(--colore-inchiostro); background-color: rgba(255, 255, 255, 0.6); border: 2px dashed #a7c957; border-radius: 6px; outline: none; resize: vertical;">{{pianta.descrizione}}</textarea>
+    </div>
 
 	<!-- Pulsanti di Azione finali -->
-	<div style="display: flex; justify-content: space-between;">
-		<a href="/" style="padding: 10px 20px; background-color: #ccc; color: black; text-decoration: none; border-radius: 4px; font-weight: bold;">Annulla e Torna alla Home</a>
-		<button onclick="salvaModifiche()" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">Salva Modifiche</button>
-	</div>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+        <a href="/" class="btn-link" style="background-color: #f4d35e;">Annulla e Torna alla Home</a>
+        <button onclick="salvaModifiche()" style="background-color: #a7c957;">Salva Modifiche</button>
+    </div>
 </div>
 
 <!-- Logica di Inizializzazione e Invio Dati -->

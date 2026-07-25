@@ -1,11 +1,27 @@
 <!-- Pulsante per aprire la modale -->
-<button onclick="apriModale()" style="padding: 10px 15px; background-color: #008CBA; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 20px;">
+<div style="margin-bottom: 25px; display: flex; gap: 15px; align-items: center;">
+
+	<!-- Pulsante Export: apre la rotta GET per scaricare il file .json -->
+	<a href="/EXPORTpiante" download class="btn-link" style="background-color: #a7c957; color: var(--colore-inchiostro); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+		📥 Esporta JSON
+	</a>
+
+	<!-- Input file nascosto -->
+	<input type="file" id="inputFileJson" accept=".json" style="display: none;" onchange="gestisciImportJson(event)">
+
+	<!-- Pulsante Import -->
+	<button onclick="document.getElementById('inputFileJson').click()" class="btn-link" style="background-color: #f4d35e; color: var(--colore-inchiostro); border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+		📤 Importa JSON
+	</button>
+
+</div>
+<button onclick="apriModale()" class="btn-link" style="background-color: #a7c957; color: var(--colore-inchiostro); border: none; cursor: pointer; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 6px;">
 	+ Aggiungi Nuova Pianta
 </button>
 
 <!-- Struttura della Box (Modale) nascosta di base -->
 <div id="boxNuovaPianta" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
-	<div style="background-color: white; margin: 15% auto; padding: 20px; border-radius: 5px; width: 300px; font-family: sans-serif; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
+	<div style="margin: 15% auto; padding: 20px; border-radius: 5px; width: 300px; font-family: sans-serif; box-shadow: 0 4px 8px rgba(0,0,0,0.2); ">
 		<h3 style="margin-top: 0;">Nuova Pianta</h3>
 
 		<label for="inputNomePianta" style="display: block; margin-bottom: 8px;">Nome della pianta:</label>
@@ -19,7 +35,7 @@
 </div>
 
 <!-- Sezione Filtri con Checkbox -->
-<div class="filters-container" style="margin-bottom: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 5px; font-family: sans-serif;">
+<div class="filters-container" style="margin-bottom: 20px; padding: 15px; background-color: #f5fff5a5; border-radius: 5px; font-family: sans-serif;">
 	<h3>Filtra le piante</h3>
 
 	<div style="margin-bottom: 10px;">
@@ -51,24 +67,36 @@
 	<tbody>
 		{{#each piante}}
 		<!-- Assegniamo un ID univoco alla riga per poterla rimuovere facilmente dal DOM all'eliminazione -->
-		<tr id="riga-{{this._id}}" class="pianta-row" data-stagioni="{{this.stagione}}" data-usi="{{this.usi}}">
+		<tr id="riga-{{this._id}}"
+			class="pianta-row"
+			data-stagioni="{{#each this.stagione}}{{this}} {{/each}}"
+			data-usi="{{#each this.usi}}{{this}} {{/each}}"
+			style="border-bottom: 1px dashed #c0b298;">
 			<td>
-				<!-- Il nome diventa il link per il dettaglio -->
-				<a href="/pianta?id={{this._id}}" style="color: #008CBA; text-decoration: none; font-weight: bold;">{{this.nome}}</a>
+				<!-- Il nome diventa un link stile quaderno con effetto underline -->
+				<a href="/pianta?id={{this._id}}" style="color: var(--colore-inchiostro); text-decoration: none; font-weight: bold; font-size: 1.6rem; border-bottom: 2px dashed #a7c957;">
+					{{this.nome}}
+				</a>
 			</td>
 			<td>
 				{{#each this.stagione}}
-				<span class="badge-stagione">{{this}}</span>{{#unless @last}}, {{/unless}}
+				<span class="badge-stagione" style="display: inline-block; background-color: #f4d35e50; color: var(--colore-inchiostro); padding: 2px 8px; margin: 2px; border-radius: 12px; font-size: 1.2rem; box-shadow: 1px 1px 3px rgba(0,0,0,0.1); backdrop-filter: blur(1px);">
+					{{this}}
+				</span>
 				{{/each}}
 			</td>
 			<td>
 				{{#each this.usi}}
-				<span class="badge-uso">{{this}}</span>{{#unless @last}}, {{/unless}}
+				<span class="badge-uso" style="display: inline-block; background-color: #e9edc9a0; color: var(--colore-inchiostro); padding: 2px 8px; margin: 2px; border-radius: 12px; font-size: 1.2rem; border: 1px dashed #a7c957;">
+					{{this}}
+				</span>
 				{{/each}}
 			</td>
 			<td>
 				<!-- Pulsante per eliminare la pianta -->
-				<button onclick="eliminaPianta('{{this._id}}', '{{this.nome}}')" style="padding: 5px 10px; background-color: #f44336; color: white; border: none; border-radius: 3px; cursor: pointer;">Elimina</button>
+				<button onclick="eliminaPianta('{{this._id}}', '{{this.nome}}')" class="btn-link" style="background-color: #e07a5f; color: white; border: none; cursor: pointer; padding: 4px 10px; font-size: 1.1rem;">
+					Elimina
+				</button>
 			</td>
 		</tr>
 		{{else}}
@@ -182,4 +210,44 @@
 			alert("Impossibile connettersi al server.");
 		}
 	}
+
+    async function gestisciImportJson(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+
+        // Legge il file JSON selezionato
+        reader.onload = async function (e) {
+            try {
+                const contenutoJson = JSON.parse(e.target.result);
+
+                // Verifichiamo che il file contenga un array
+                if (!Array.isArray(contenutoJson)) {
+                    alert("Il file JSON deve contenere un elenco (array) di piante.");
+                    return;
+                }
+
+                // Inviamo l'array di piante direttamente alla rotta IMPORT
+                const response = await fetch('/IMPORTpiante', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(contenutoJson)
+                });
+
+                if (response.ok) {
+                    alert("Nuove piante aggiunte con successo al database!");
+                    window.location.reload(); // Ricarica la pagina per mostrare la tabella aggiornata
+                } else {
+                    const err = await response.json();
+                    alert("Errore durante l'importazione: " + err.message);
+                }
+            } catch (err) {
+                alert("Il file selezionato non è un file JSON valido.");
+            }
+        };
+
+        reader.readAsText(file);
+    }
+
 </script>

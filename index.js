@@ -146,6 +146,40 @@ app.delete('/REMOVEpianta', async (req, res) => {
 	}
 });
 
+//  ROTTA DI ESPORTAZIONE (Download File JSON)
+app.get('/EXPORTpiante', async (req, res) => {
+	try {
+		const data = await db.exportPianteData();
+
+		// Impostiamo gli header HTTP per forzare il download del file .json nel browser
+		res.setHeader('Content-Type', 'application/json');
+		res.setHeader('Content-Disposition', 'attachment; filename=piante_backup.json');
+
+		// Inviamo il JSON formattato in modo leggibile (con indentazione a 2 spazi)
+		res.send(JSON.stringify(data, null, 2));
+	} catch (err) {
+		res.status(500).json({ message: "Errore durante l'esportazione dei dati." });
+	}
+});
+
+// ROTTA DI IMPORTAZIONE (Aggiunge sempre i dati al DB)
+app.post('/IMPORTpiante', async (req, res) => {
+	try {
+		const piante = req.body; // Riceve l'array di piante inviato dal client
+
+		if (!Array.isArray(piante) || piante.length === 0) {
+			return res.status(400).json({ message: "Formato dati non valido o file vuoto." });
+		}
+
+		// Inserisce le piante aggiungendole a quelle esistenti
+		await db.importPianteData(piante);
+
+		res.status(200).json({ message: "Piante aggiunte con successo!" });
+	} catch (err) {
+		console.error("Errore nella rotta IMPORTpiante:", err);
+		res.status(500).json({ message: err.message });
+	}
+});
 
 app.use((req, res) => { 
 	res.status(404).send(`<h2>Uh Oh!</h2><p>Sorry ${req.url} cannot be found here</p>`); 
