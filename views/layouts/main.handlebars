@@ -15,26 +15,94 @@
 	<link rel="icon" type="image/png" href="images/ico.png">
 	<title>ErbaStrega</title>
 </head> 
-	<body>
+<body>
 
-		<!-- Header minimalista con Immagine e Titolo affiancati e centrati -->
-		<header style="display: flex; align-items: center; justify-content: center; gap: 20px; padding: 30px 20px; margin-bottom: 20px;">
-			<img src="/images/basilico.png" alt="Basilico" style="width: 180px; height: auto; display: block; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));">
-			<h1 style="font-family: 'Caveat', cursive; font-size: 3.5rem; margin: 0; color: var(--colore-inchiostro); text-shadow: 1px 1px 0px rgba(0,0,0,0.05);">
-				Le Erbe della Strega
-			</h1>
-		</header>
+	<!-- Header minimalista con Immagine e Titolo affiancati e centrati -->
+	<header style="display: flex; align-items: center; justify-content: center; gap: 20px; padding: 30px 20px; margin-bottom: 20px;">
 
-		<!-- Contenuto dinamico delle viste (Home, Dettaglio, ecc.) -->
-		<main>
-			{{{body}}}
-		</main>
+		<img src="/images/basilico.png" alt="Basilico" style="width: 180px; height: auto; display: block; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));">
+		<h1 style="font-family: 'Caveat', cursive; font-size: 3.5rem; margin: 0; color: var(--colore-inchiostro); text-shadow: 1px 1px 0px rgba(0,0,0,0.05);">
+			Le Erbe della Strega
+		</h1>
 
-		<!-- Footer comune -->
-		<footer class="cs-footer" style="margin-top: 40px; text-align: center;">
-			Brought to you by <a href="mailto:kumacod3@proton.me" target="_blank">KumaCod3</a>
-			<img src="/images/logo.png" height="40px" class="rounded" alt="Logo" style="vertical-align: middle; margin-left: 0px;">
-		</footer>
+		<!-- Area Autenticazione (Header / Navbar) -->
 
-	</body>
+	</header>
+	<div class="auth-container" style="display:flex; justify-content:flex-end; gap:12px; padding:0 255px 0px 0px;">
+
+		{{#if isLoggedIn}}
+		<!-- Se l'utente è loggato: mostra saluto + pulsante Logout -->
+		<span style="font-family: 'Kalam', cursive; font-size: 1.2rem; color: var(--colore-inchiostro);">
+			🌿 Ciao, <strong>{{utente.nome}}</strong>
+		</span>
+
+		<a href="/logout" class="btn-link" style="background-color: #e07a5f; color: white; text-decoration: none; padding: 6px 14px; font-size: 1.1rem;">
+			🚪 Logout
+		</a>
+
+		{{else}}
+		<!-- Se l'utente NON è loggato: mostra pulsante Login -->
+	<button onclick="apriModaleLogin()" class="btn-link" style="background-color: #f4d35e; color: var(--colore-inchiostro); border: none; cursor: pointer; padding: 6px 14px; font-size: 1.1rem;">
+		🔑 Accedi
+	</button>
+		{{/if}}
+
+</div>
+
+	
+
+	<!-- Struttura della Modale di Login -->
+	<div id="modalLogin" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+		<div style="background-color: #fefae0; border: 2px dashed #a7c957; border-radius: 8px; padding: 30px; width: 90%; max-width: 400px; box-shadow: 4px 4px 15px rgba(0,0,0,0.2); position: relative;">
+
+			<h2 style="font-family: 'Caveat', cursive; font-size: 2.2rem; color: var(--colore-inchiostro); margin-top: 0; text-align: center;">
+				🔑 Accedi all'Erbario
+			</h2>
+
+			<form action="/login" method="POST" style="display: flex; flex-direction: column; gap: 15px;">
+				<div>
+					<label for="username" style="display: block; font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--colore-inchiostro);">Username:</label>
+					<input type="text" id="username" name="username" required style="width: 100%; padding: 8px; box-sizing: border-box; font-family: 'Kalam', cursive; font-size: 1.1rem; border: 1px dashed #a7c957; border-radius: 4px; background: rgba(255,255,255,0.7);">
+				</div>
+
+				<div>
+					<label for="password" style="display: block; font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--colore-inchiostro);">Password:</label>
+					<input type="password" id="password" name="password" required style="width: 100%; padding: 8px; box-sizing: border-box; font-family: 'Kalam', cursive; font-size: 1.1rem; border: 1px dashed #a7c957; border-radius: 4px; background: rgba(255,255,255,0.7);">
+				</div>
+
+				<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+					<button type="button" onclick="chiudiModaleLogin()" class="btn-link" style="background-color: #e07a5f; color: white; border: none; cursor: pointer;">
+						Annulla
+					</button>
+					<button type="submit" class="btn-link" style="background-color: #a7c957; color: var(--colore-inchiostro); border: none; cursor: pointer;">
+						Entra
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- JavaScript per Gestire Apertura/Chiusura -->
+	<script>
+    function apriModaleLogin() {
+        document.getElementById('modalLogin').style.display = 'flex';
+    }
+    function chiudiModaleLogin() {
+        document.getElementById('modalLogin').style.display = 'none';
+    }
+	</script>
+
+
+	<!-- Contenuto dinamico delle viste (Home, Dettaglio, ecc.) -->
+	<main>
+		{{{body}}}
+	</main>
+
+	<!-- Footer comune -->
+	<footer class="cs-footer" style="margin-top: 40px; text-align: center;">
+		Brought to you by <a href="mailto:kumacod3@proton.me" target="_blank">KumaCod3</a>
+		<img src="/images/logo.png" height="40px" class="rounded" alt="Logo" style="vertical-align: middle; margin-left: 0px;">
+	</footer>
+
+</body>
 </html>

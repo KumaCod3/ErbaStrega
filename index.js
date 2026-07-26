@@ -7,6 +7,8 @@ const DBerbe = require('./DBerbe');
 const db = new DBerbe();
 const PORT = process.env.PORT;
 const app = express(); 
+const session = require('express-session');
+
 const handlebars = require('express-handlebars').create({
 	defaultLayout: 'main',
 	helpers: {
@@ -29,6 +31,74 @@ app.set('view engine', 'handlebars');
 app.use(express.static('public'));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json()); 
+
+// 2. CONFIGURAZIONE SESSIONE (FONDAMENTALE: prima di qualsiasi app.get o app.post!)
+app.use(session({
+	secret: process.env.SESSION_SECRET,
+	resave: false,
+	saveUninitialized: false,
+	cookie: { maxAge: 24 * 60 * 60 * 1000 } // 24 ore
+}));
+
+// 3. MIDDLEWARE LOCALS (Per passare 'isLoggedIn' ai file Handlebars)
+app.use((req, res, next) => {
+	res.locals.isLoggedIn = !!(req.session && req.session.user);
+	res.locals.utente = req.session ? req.session.user : null;
+	next();
+});
+
+const UTENTE_TEST = {
+	username: "kumacod3",
+	password: "Lallero-72",
+	nome: "Strega"
+};
+
+// Rotta di Login
+app.post('/login', (req, res) => {
+	const { username, password } = req.body;
+
+	if (username === UTENTE_TEST.username && password === UTENTE_TEST.password) {
+		// Ora req.session esiste e non darà più errore!
+		req.session.user = {
+			username: UTENTE_TEST.username,
+			nome: UTENTE_TEST.nome
+		};
+		return res.redirect('/');
+	}
+
+	return res.redirect('/?errore=1');
+});
+
+// Rotta di Logout
+app.get('/logout', (req, res) => {
+	if (req.session) {
+		req.session.destroy(() => {
+			res.redirect('/');
+		});
+	} else {
+		res.redirect('/');
+	}
+});
+
+// Middleware per passare lo stato di autenticazione a Handlebars
+app.use((req, res, next) => {
+	// Sostituisci req.session.user con il tuo sistema di autenticazione (es. Passport, JWT, Cookie, Sessioni)
+	const utenteLoggato = req.session && req.session.user;
+
+	// Rendiamo la variabile visibile in tutti i template Handlebars
+	res.locals.isLoggedIn = !!utenteLoggato;
+	res.locals.utente = utenteLoggato || null; // Opzionale: passa anche i dati dell'utente
+
+	next();
+});
+
+function richiedeAutenticazione(req, res, next) {
+	if (req.session && req.session.user) {
+		return next(); // L'utente è loggato, può procedere
+	}
+	// Se non è loggato, rifiuta la richiesta
+	res.status(401).json({ errore: "Azione non autorizzata. Effettua prima il login." });
+}
 
 
 // 1. Rotta per la pagina Home (/) - Renderizza l'elenco completo di tutte le piante
@@ -95,13 +165,13 @@ app.get('/pianta/:id', async (req, res) => {
 });
 
 // 3. Inserire una nuova pianta nel DB (e restituisce la lista aggiornata di tutte le piante)
-app.post('/INSERTpianta', async (req, res) => {
+app.post('/INSERTpianta', richiedeAutenticazione, async (req, res) => {
 	try {
 		const datiPianta = req.body;
 
 		// Salviamo la pianta e catturiamo l'oggetto appena creato restituito dal DB
 		const nuovaPiantaCreata = await db.insertPianta(datiPianta);
-		console.log("nUOVO ID: " + nuovaPiantaCreata._id);
+		
 		// Rispondiamo al client inviando direttamente la pianta appena creata
 		res.json(nuovaPiantaCreata);
 	} catch (err) {
@@ -109,21 +179,23 @@ app.post('/INSERTpianta', async (req, res) => {
 	}
 });
 
-// 4. Modificare una pianta esistente (riceve l'intero oggetto nel body e restituisce la lista aggiornata)
-app.post('/UPDATEpianta', async (req, res) => {
+// 4. Modificare una pianta esistente (riceve anche l'immagine su Cloudinary)
+// Modifica semplice dei dati (incluso il campo di testo 'immagine')
+app.post('/UPDATEpianta', richiedeAutenticazione, async (req, res) => {
 	try {
-		const piantaAggiornata = req.body;
+		const piantaAggiornata = req.body; // req.body.immagine conterrà già l'URL (o il nome file)
 
 		await db.updatePianta(piantaAggiornata);
 		const allPiante = await db.getAllPiante();
 		res.json(allPiante);
 	} catch (err) {
+		console.error("Errore durante l'aggiornamento:", err);
 		res.status(500).json({ "results": "none" });
 	}
 });
 
 // Rotta per eliminare una pianta tramite query parameter (es. /REMOVEpianta?id=...)
-app.delete('/REMOVEpianta', async (req, res) => {
+app.delete('/REMOVEpianta', richiedeAutenticazione, async (req, res) => {
 	try {
 		const identificatore = req.query.id;
 
@@ -163,7 +235,7 @@ app.get('/EXPORTpiante', async (req, res) => {
 });
 
 // ROTTA DI IMPORTAZIONE (Aggiunge sempre i dati al DB)
-app.post('/IMPORTpiante', async (req, res) => {
+app.post('/IMPORTpiante', richiedeAutenticazione, async (req, res) => {
 	try {
 		const piante = req.body; // Riceve l'array di piante inviato dal client
 
@@ -180,6 +252,7 @@ app.post('/IMPORTpiante', async (req, res) => {
 		res.status(500).json({ message: err.message });
 	}
 });
+
 
 app.use((req, res) => { 
 	res.status(404).send(`<h2>Uh Oh!</h2><p>Sorry ${req.url} cannot be found here</p>`); 

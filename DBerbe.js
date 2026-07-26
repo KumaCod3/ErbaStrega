@@ -37,7 +37,7 @@ const PiantaSchema = new mongoose.Schema({
 	timestamps: true // Opzionale: aggiunge automaticamente createdAt e updatedAt
 });
 
-const Pianta = mongoose.model('Pianta', PiantaSchema);
+const Pianta = mongoose.model('Pianta', PiantaSchema, 'Piante');
 
 class DBerbe {
 	constructor() {

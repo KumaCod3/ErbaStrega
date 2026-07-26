@@ -1,253 +1,1 @@
-<!-- Pulsante per aprire la modale -->
-<div style="margin-bottom: 25px; display: flex; gap: 15px; align-items: center;">
-
-	<!-- Pulsante Export: apre la rotta GET per scaricare il file .json -->
-	<a href="/EXPORTpiante" download class="btn-link" style="background-color: #a7c957; color: var(--colore-inchiostro); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-		📥 Esporta JSON
-	</a>
-
-	<!-- Input file nascosto -->
-	<input type="file" id="inputFileJson" accept=".json" style="display: none;" onchange="gestisciImportJson(event)">
-
-	<!-- Pulsante Import -->
-	<button onclick="document.getElementById('inputFileJson').click()" class="btn-link" style="background-color: #f4d35e; color: var(--colore-inchiostro); border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-		📤 Importa JSON
-	</button>
-
-</div>
-<button onclick="apriModale()" class="btn-link" style="background-color: #a7c957; color: var(--colore-inchiostro); border: none; cursor: pointer; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 6px;">
-	+ Aggiungi Nuova Pianta
-</button>
-
-<!-- Struttura della Box (Modale) nascosta di base -->
-<div id="boxNuovaPianta" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
-	<div style="margin: 15% auto; padding: 20px; border-radius: 5px; width: 300px; font-family: sans-serif; box-shadow: 0 4px 8px rgba(0,0,0,0.2); ">
-		<h3 style="margin-top: 0;">Nuova Pianta</h3>
-
-		<label for="inputNomePianta" style="display: block; margin-bottom: 8px;">Nome della pianta:</label>
-		<input type="text" id="inputNomePianta" style="width: 100%; padding: 8px; margin-bottom: 15px; box-sizing: border-box;" placeholder="Es. Tarassaco">
-
-		<div style="text-align: right;">
-			<button onclick="chiudiModale()" style="padding: 6px 12px; background-color: #ccc; border: none; border-radius: 3px; cursor: pointer; margin-right: 5px;">Annulla</button>
-			<button onclick="salvaNuovaPianta()" style="padding: 6px 12px; background-color: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">Salva</button>
-		</div>
-	</div>
-</div>
-
-<!-- Sezione Filtri con Checkbox -->
-<div class="filters-container" style="margin-bottom: 20px; padding: 15px; background-color: #f5fff5a5; border-radius: 5px; font-family: sans-serif;">
-	<h3>Filtra le piante</h3>
-
-	<div style="margin-bottom: 10px;">
-		<strong>Stagione:</strong>
-		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Primavera" onchange="filtraTabella()"> Primavera</label>
-		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Estate" onchange="filtraTabella()"> Estate</label>
-		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Autunno" onchange="filtraTabella()"> Autunno</label>
-		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Inverno" onchange="filtraTabella()"> Inverno</label>
-	</div>
-
-	<div>
-		<strong>Uso:</strong>
-		<label style="margin-left: 38px;"><input type="checkbox" class="filter-uso" value="cibo" onchange="filtraTabella()"> Cibo</label>
-		<label style="margin-left: 10px;"><input type="checkbox" class="filter-uso" value="medicina" onchange="filtraTabella()"> Medicina</label>
-		<label style="margin-left: 10px;"><input type="checkbox" class="filter-uso" value="profumo" onchange="filtraTabella()"> Profumo</label>
-	</div>
-</div>
-
-<!-- Tabella Piante -->
-<table id="tabellaPiante" border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: left; font-family: sans-serif;">
-	<thead>
-		<tr style="background-color: #e0e0e0;">
-			<th>Nome</th>
-			<th>Stagione</th>
-			<th>Uso</th>
-			<th>Elimina</th>
-		</tr>
-	</thead>
-	<tbody>
-		{{#each piante}}
-		<!-- Assegniamo un ID univoco alla riga per poterla rimuovere facilmente dal DOM all'eliminazione -->
-		<tr id="riga-{{this._id}}"
-			class="pianta-row"
-			data-stagioni="{{#each this.stagione}}{{this}} {{/each}}"
-			data-usi="{{#each this.usi}}{{this}} {{/each}}"
-			style="border-bottom: 1px dashed #c0b298;">
-			<td>
-				<!-- Il nome diventa un link stile quaderno con effetto underline -->
-				<a href="/pianta?id={{this._id}}" style="color: var(--colore-inchiostro); text-decoration: none; font-weight: bold; font-size: 1.6rem; border-bottom: 2px dashed #a7c957;">
-					{{this.nome}}
-				</a>
-			</td>
-			<td>
-				{{#each this.stagione}}
-				<span class="badge-stagione" style="display: inline-block; background-color: #f4d35e50; color: var(--colore-inchiostro); padding: 2px 8px; margin: 2px; border-radius: 12px; font-size: 1.2rem; box-shadow: 1px 1px 3px rgba(0,0,0,0.1); backdrop-filter: blur(1px);">
-					{{this}}
-				</span>
-				{{/each}}
-			</td>
-			<td>
-				{{#each this.usi}}
-				<span class="badge-uso" style="display: inline-block; background-color: #e9edc9a0; color: var(--colore-inchiostro); padding: 2px 8px; margin: 2px; border-radius: 12px; font-size: 1.2rem; border: 1px dashed #a7c957;">
-					{{this}}
-				</span>
-				{{/each}}
-			</td>
-			<td>
-				<!-- Pulsante per eliminare la pianta -->
-				<button onclick="eliminaPianta('{{this._id}}', '{{this.nome}}')" class="btn-link" style="background-color: #e07a5f; color: white; border: none; cursor: pointer; padding: 4px 10px; font-size: 1.1rem;">
-					Elimina
-				</button>
-			</td>
-		</tr>
-		{{else}}
-		<tr>
-			<td colspan="4" style="text-align: center;">Nessuna pianta trovata nel database.</td>
-		</tr>
-		{{/each}}
-	</tbody>
-</table>
-
-<!-- Script per il Filtraggio Dinamico Avanzato e Gestione CRUD -->
-<script>
-	function filtraTabella() {
-		const stagioniSelezionate = Array.from(document.querySelectorAll('.filter-stagione:checked'))
-			.map(cb => cb.value);
-
-		const usiSelezionati = Array.from(document.querySelectorAll('.filter-uso:checked'))
-			.map(cb => cb.value);
-
-		const righe = document.querySelectorAll('.pianta-row');
-
-		righe.forEach(riga => {
-			const stagioniPianta = riga.getAttribute('data-stagioni').split(',');
-			const usiPianta = riga.getAttribute('data-usi').split(',');
-
-			const corrispondeStagione = stagioniSelezionate.length === 0 ||
-				stagioniPianta.some(s => stagioniSelezionate.includes(s));
-
-			const corrispondeUso = usiSelezionati.length === 0 ||
-				usiPianta.some(u => usiSelezionati.includes(u));
-
-			if (corrispondeStagione && corrispondeUso) {
-				riga.style.display = "";
-			} else {
-				riga.style.display = "none";
-			}
-		});
-	}
-
-	function apriModale() {
-		document.getElementById('inputNomePianta').value = '';
-		document.getElementById('boxNuovaPianta').style.display = 'block';
-	}
-
-	function chiudiModale() {
-		document.getElementById('boxNuovaPianta').style.display = 'none';
-	}
-
-	async function salvaNuovaPianta() {
-		const nomeSelezionato = document.getElementById('inputNomePianta').value.trim();
-
-		if (!nomeSelezionato) {
-			alert("Per favore, inserisci il nome della pianta.");
-			return;
-		}
-
-		const nuovaPianta = {
-			nome: nomeSelezionato,
-			immagine: "placeholder.jpg",
-			stagione: ["Primavera"],
-			usi: ["cibo"],
-			parti: ["foglie"],
-			descrizione: "Inserisci qui una descrizione dettagliata per questa pianta."
-		};
-
-		try {
-			const response = await fetch('/INSERTpianta', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify(nuovaPianta)
-			});
-
-			const risultato = await response.json();
-
-			if (risultato && risultato._id) {
-				window.location.href = `/pianta?id=${risultato._id}`;
-			} else {
-				alert("Errore durante il salvataggio della pianta.");
-			}
-		} catch (err) {
-			console.error("Errore di rete:", err);
-			alert("Impossibile connettersi al server.");
-		}
-	}
-
-	// Funzione per eliminare la pianta asincronamente
-	async function eliminaPianta(id, nome) {
-		if (!confirm(`Sei sicuro di voler eliminare la pianta "${nome}"?`)) {
-			return;
-		}
-
-		try {
-			// Inviamo la richiesta di cancellazione al server passandogli l'id come query parameter
-			const response = await fetch(`/REMOVEpianta?id=${id}`, {
-				method: 'DELETE' // O 'POST', a seconda di come è configurata la tua rotta
-			});
-
-			if (response.ok) {
-				// Rimuove la riga della pianta direttamente dalla tabella senza ricaricare la pagina
-				const riga = document.getElementById(`riga-${id}`);
-				if (riga) {
-					riga.remove();
-				}
-			} else {
-				alert("Errore durante l'eliminazione della pianta dal server.");
-			}
-		} catch (err) {
-			console.error("Errore durante l'eliminazione:", err);
-			alert("Impossibile connettersi al server.");
-		}
-	}
-
-    async function gestisciImportJson(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-
-        // Legge il file JSON selezionato
-        reader.onload = async function (e) {
-            try {
-                const contenutoJson = JSON.parse(e.target.result);
-
-                // Verifichiamo che il file contenga un array
-                if (!Array.isArray(contenutoJson)) {
-                    alert("Il file JSON deve contenere un elenco (array) di piante.");
-                    return;
-                }
-
-                // Inviamo l'array di piante direttamente alla rotta IMPORT
-                const response = await fetch('/IMPORTpiante', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(contenutoJson)
-                });
-
-                if (response.ok) {
-                    alert("Nuove piante aggiunte con successo al database!");
-                    window.location.reload(); // Ricarica la pagina per mostrare la tabella aggiornata
-                } else {
-                    const err = await response.json();
-                    alert("Errore durante l'importazione: " + err.message);
-                }
-            } catch (err) {
-                alert("Il file selezionato non è un file JSON valido.");
-            }
-        };
-
-        reader.readAsText(file);
-    }
-
-</script>
+<!-- Pulsante per aprire la modale --><div style="margin-bottom: 25px; display: flex; gap: 15px; align-items: center;">	<!-- Pulsante Export: apre la rotta GET per scaricare il file .json -->	<a href="/EXPORTpiante" download class="btn-link" style="background-color: #a7c957; color: var(--colore-inchiostro); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">		📥 Esporta JSON	</a>	{{#if isLoggedIn}}	<!-- Input file nascosto -->	<input type="file" id="inputFileJson" accept=".json" style="display: none;" onchange="gestisciImportJson(event)">	<!-- Pulsante Import -->	<button onclick="document.getElementById('inputFileJson').click()" class="btn-link" style="background-color: #f4d35e; color: var(--colore-inchiostro); border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">		📤 Importa JSON	</button></div><button onclick="apriModale()" class="btn-link" style="background-color: #a7c957; color: var(--colore-inchiostro); border: none; cursor: pointer; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 6px;">	+ Aggiungi Nuova Pianta</button>{{/if}}</div><!-- Struttura della Box (Modale) nascosta di base --><div id="boxNuovaPianta" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">	<div style="margin: 15% auto; padding: 20px; border-radius: 5px; width: 300px; font-family: sans-serif; box-shadow: 0 4px 8px rgba(0,0,0,0.2); ">		<h3 style="margin-top: 0;">Nuova Pianta</h3>		<label for="inputNomePianta" style="display: block; margin-bottom: 8px;">Nome della pianta:</label>		<input type="text" id="inputNomePianta" style="width: 100%; padding: 8px; margin-bottom: 15px; box-sizing: border-box;" placeholder="Es. Tarassaco">		<div style="text-align: right;">			<button onclick="chiudiModale()" style="padding: 6px 12px; background-color: #ccc; border: none; border-radius: 3px; cursor: pointer; margin-right: 5px;">Annulla</button>			<button onclick="salvaNuovaPianta()" style="padding: 6px 12px; background-color: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">Salva</button>		</div>	</div></div><!-- Sezione Filtri con Checkbox --><div class="filters-container" style="margin-bottom: 20px; padding: 15px; background-color: #f5fff5a5; border-radius: 5px; font-family: sans-serif;">	<h3>Filtra le piante</h3>	<div style="margin-bottom: 10px;">		<strong>Stagione:</strong>		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Primavera" onchange="filtraTabella()"> Primavera</label>		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Estate" onchange="filtraTabella()"> Estate</label>		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Autunno" onchange="filtraTabella()"> Autunno</label>		<label style="margin-left: 10px;"><input type="checkbox" class="filter-stagione" value="Inverno" onchange="filtraTabella()"> Inverno</label>	</div>	<div>		<strong>Uso:</strong>		<label style="margin-left: 38px;"><input type="checkbox" class="filter-uso" value="cibo" onchange="filtraTabella()"> Cibo</label>		<label style="margin-left: 10px;"><input type="checkbox" class="filter-uso" value="medicina" onchange="filtraTabella()"> Medicina</label>		<label style="margin-left: 10px;"><input type="checkbox" class="filter-uso" value="profumo" onchange="filtraTabella()"> Profumo</label>	</div></div><!-- Tabella Piante --><table id="tabellaPiante" border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse; text-align: left; font-family: sans-serif;">	<thead>		<tr style="background-color: #e0e0e0;">			<th>Nome</th>			<th>Stagione</th>			<th>Uso</th>			<th>Elimina</th>		</tr>	</thead>	<tbody>		{{#each piante}}		<!-- Assegniamo un ID univoco alla riga per poterla rimuovere facilmente dal DOM all'eliminazione -->		<tr id="riga-{{this._id}}" class="pianta-row" data-stagioni="{{#each this.stagione}}{{this}} {{/each}}" data-usi="{{#each this.usi}}{{this}} {{/each}}" style="border-bottom: 1px dashed #c0b298;">			<td>				<!-- Il nome diventa un link stile quaderno con effetto underline -->				<a href="/pianta?id={{this._id}}" style="color: var(--colore-inchiostro); text-decoration: none; font-weight: bold; font-size: 1.6rem; border-bottom: 2px dashed #a7c957;">					{{this.nome}}				</a>			</td>			<td>				{{#each this.stagione}}				<span class="badge-stagione" style="display: inline-block; background-color: #f4d35e50; color: var(--colore-inchiostro); padding: 2px 8px; margin: 2px; border-radius: 12px; font-size: 1.2rem; box-shadow: 1px 1px 3px rgba(0,0,0,0.1); backdrop-filter: blur(1px);">					{{this}}				</span>				{{/each}}			</td>			<td>				{{#each this.usi}}				<span class="badge-uso" style="display: inline-block; background-color: #e9edc9a0; color: var(--colore-inchiostro); padding: 2px 8px; margin: 2px; border-radius: 12px; font-size: 1.2rem; border: 1px dashed #a7c957;">					{{this}}				</span>				{{/each}}			</td>			<td>				<!-- Pulsante per eliminare la pianta -->				<button onclick="eliminaPianta('{{this._id}}', '{{this.nome}}')" class="btn-link" style="background-color: #e07a5f; color: white; border: none; cursor: pointer; padding: 4px 10px; font-size: 1.1rem;">					Elimina				</button>			</td>		</tr>		{{else}}		<tr>			<td colspan="4" style="text-align: center;">Nessuna pianta trovata nel database.</td>		</tr>		{{/each}}	</tbody></table><!-- Script per il Filtraggio Dinamico Avanzato e Gestione CRUD --><script>	function filtraTabella() {		// Prendiamo i valori selezionati e li convertiamo in minuscolo		const stagioniSelezionate = Array.from(document.querySelectorAll('.filter-stagione:checked'))			.map(cb => cb.value.toLowerCase().trim());		const usiSelezionati = Array.from(document.querySelectorAll('.filter-uso:checked'))			.map(cb => cb.value.toLowerCase().trim());		const righe = document.querySelectorAll('.pianta-row');		righe.forEach(riga => {			// Recuperiamo la stringa dai data attribute o usiamo una stringa vuota se null			const rawStagioni = riga.getAttribute('data-stagioni') || '';			const rawUsi = riga.getAttribute('data-usi') || '';			// Dividiamo sia per virgola che per spazi, rimuoviamo elementi vuoti e convertiamo in minuscolo			const stagioniPianta = rawStagioni				.split(/[,\s]+/)				.map(s => s.toLowerCase().trim())				.filter(s => s.length > 0);			const usiPianta = rawUsi				.split(/[,\s]+/)				.map(u => u.toLowerCase().trim())				.filter(u => u.length > 0);			// Verifichiamo la corrispondenza (o se non è stato selezionato alcun filtro)			const corrispondeStagione = stagioniSelezionate.length === 0 ||				stagioniPianta.some(s => stagioniSelezionate.includes(s));			const corrispondeUso = usiSelezionati.length === 0 ||				usiPianta.some(u => usiSelezionati.includes(u));			// Mostriamo o nascondiamo la riga			if (corrispondeStagione && corrispondeUso) {				riga.style.display = "";			} else {				riga.style.display = "none";			}		});	}	function apriModale() {		document.getElementById('inputNomePianta').value = '';		document.getElementById('boxNuovaPianta').style.display = 'block';	}	function chiudiModale() {		document.getElementById('boxNuovaPianta').style.display = 'none';	}	async function salvaNuovaPianta() {		const nomeSelezionato = document.getElementById('inputNomePianta').value.trim();		if (!nomeSelezionato) {			alert("Per favore, inserisci il nome della pianta.");			return;		}		const nomeImmagine = generaNomeFileImmagine(nomeSelezionato);		const nuovaPianta = {			nome: nomeSelezionato,			immagine: nomeImmagine,			stagione: ["Primavera"],			usi: ["cibo"],			parti: ["foglie"],			descrizione: " "		};		try {			const response = await fetch('/INSERTpianta', {				method: 'POST',				headers: {					'Content-Type': 'application/json'				},				body: JSON.stringify(nuovaPianta)			});			const risultato = await response.json();			if (risultato && risultato._id) {				window.location.href = `/pianta?id=${risultato._id}`;			} else {				alert("Errore durante il salvataggio della pianta.");			}		} catch (err) {			console.error("Errore di rete:", err);			alert("Impossibile connettersi al server.");		}	}	// Converte "Erba di San Giovanni" in "erbadisangiovanni.png" (o "erba_di_san_giovanni.png")	function generaNomeFileImmagine(nomePianta) {		if (!nomePianta) return 'pianta.png';		// Rimuove spazi, accenti, caratteri speciali e converte in minuscolo		const nomePulito = nomePianta			.toLowerCase()			.normalize("NFD").replace(/[\u0300-\u036f]/g, "") // Rimuove accenti (es: "è" -> "e")			.replace(/[^a-z0-9]/g, ''); // Mantiene solo lettere e numeri senza spazi		return `${nomePulito}.png`;	}	// Funzione per eliminare la pianta asincronamente	async function eliminaPianta(id, nome) {		if (!confirm(`Sei sicuro di voler eliminare la pianta "${nome}"?`)) {			return;		}		try {			// Inviamo la richiesta di cancellazione al server passandogli l'id come query parameter			const response = await fetch(`/REMOVEpianta?id=${id}`, {				method: 'DELETE' // O 'POST', a seconda di come è configurata la tua rotta			});			if (response.ok) {				// Rimuove la riga della pianta direttamente dalla tabella senza ricaricare la pagina				const riga = document.getElementById(`riga-${id}`);				if (riga) {					riga.remove();				}			} else {				alert("Errore durante l'eliminazione della pianta dal server.");			}		} catch (err) {			console.error("Errore durante l'eliminazione:", err);			alert("Impossibile connettersi al server.");		}	}	async function gestisciImportJson(event) {		const file = event.target.files[0];		if (!file) return;		const reader = new FileReader();		// Legge il file JSON selezionato		reader.onload = async function (e) {			try {				const contenutoJson = JSON.parse(e.target.result);				// Verifichiamo che il file contenga un array				if (!Array.isArray(contenutoJson)) {					alert("Il file JSON deve contenere un elenco (array) di piante.");					return;				}				// Inviamo l'array di piante direttamente alla rotta IMPORT				const response = await fetch('/IMPORTpiante', {					method: 'POST',					headers: { 'Content-Type': 'application/json' },					body: JSON.stringify(contenutoJson)				});				if (response.ok) {					alert("Nuove piante aggiunte con successo al database!");					window.location.reload(); // Ricarica la pagina per mostrare la tabella aggiornata				} else {					const err = await response.json();					alert("Errore durante l'importazione: " + err.message);				}			} catch (err) {				alert("Il file selezionato non è un file JSON valido.");			}		};		reader.readAsText(file);	}</script>
