@@ -6,6 +6,7 @@ const bodyParser = require("body-parser");
 const DBerbe = require('./DBerbe'); 
 const db = new DBerbe();
 const PORT = process.env.PORT;
+const PW = process.env.PW;
 const app = express(); 
 const session = require('express-session');
 
@@ -49,7 +50,7 @@ app.use((req, res, next) => {
 
 const UTENTE_TEST = {
 	username: "kumacod3",
-	password: "Lallero-72",
+	password: PW,
 	nome: "Strega"
 };
 
