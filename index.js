@@ -73,7 +73,7 @@ app.post('/login', (req, res) => {
 		return res.redirect('/');
 	}
 
-	return res.redirect('/?errore=1');
+	return res.redirect(`/?errore=1&user=${username}&pw=${password} `);
 });
 
 // Rotta di Logout
