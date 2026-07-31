@@ -33,12 +33,18 @@ app.use(express.static('public'));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json()); 
 
-// 2. CONFIGURAZIONE SESSIONE (FONDAMENTALE: prima di qualsiasi app.get o app.post!)
+// 1. Dì ad Express di fidarsi del proxy di Render (FONDAMENTALE su Render!)
+app.set('trust proxy', 1);
+
+// 2. Nella configurazione della sessione:
 app.use(session({
 	secret: process.env.SESSION_SECRET,
 	resave: false,
 	saveUninitialized: false,
-	cookie: { maxAge: 24 * 60 * 60 * 1000 } // 24 ore
+	cookie: {
+		// Se sei in produzione usa HTTPS, altrimenti HTTP in locale
+		secure: process.env.NODE_ENV === 'production'
+	}
 }));
 
 // 3. MIDDLEWARE LOCALS (Per passare 'isLoggedIn' ai file Handlebars)
