@@ -2,6 +2,9 @@
   "name": "app_erbe",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0 <22.0.0"
+  },
   "dependencies": {
     "body-parser": "^2.2.0",
     "dotenv": "^17.2.3",
